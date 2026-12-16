@@ -3824,20 +3824,6 @@
   },
   "ideogram/v4.6": {
     "input_schema": {
-      "required": [
-        "prompt"
-      ],
-      "x-fal-order-properties": [
-        "prompt",
-        "image_size",
-        "quality",
-        "background",
-        "enable_prompt_expansion",
-        "num_images",
-        "seed",
-        "sync_mode",
-        "enable_safety_checker"
-      ],
       "properties": {
         "image_size": {
           "description": "Output size. auto lets the model pick a size of about 2K. Named presets use standard fal dimensions. Explicit dimensions must be at least 256 per side, multiples of 32, at most 4096 per side, with an aspect ratio within 1:6 and 6:1. Outputs larger than 2048x2048 in area are billed at the 4K price.",
@@ -3938,8 +3924,23 @@
           "title": "Seed"
         }
       },
-      "type": "object",
+      "x-fal-order-properties": [
+        "prompt",
+        "image_size",
+        "quality",
+        "background",
+        "enable_prompt_expansion",
+        "num_images",
+        "seed",
+        "sync_mode",
+        "enable_safety_checker"
+      ],
       "title": "GenerateInputV46",
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "prompt"
+      ],
       "$defs": {
         "ImageSize": {
           "x-fal-order-properties": [
@@ -3974,26 +3975,6 @@
   },
   "ideogram/v4.6/edit": {
     "input_schema": {
-      "required": [
-        "prompt",
-        "image_url"
-      ],
-      "x-fal-order-properties": [
-        "prompt",
-        "image_url",
-        "reference_image_urls",
-        "mask_url",
-        "edit_precision",
-        "context_window",
-        "context_window_box",
-        "quality",
-        "image_size",
-        "background",
-        "num_images",
-        "seed",
-        "sync_mode",
-        "enable_safety_checker"
-      ],
       "properties": {
         "image_size": {
           "description": "auto preserves source geometry. Only unmasked regular edits accept named presets or custom sizes: dimensions >=256, multiples of 32, at most 4096 per side, ratio <=6:1. very_low quality rejects a custom size larger than 2048x2048 in area. Named presets use standard fal dimensions. Outputs larger than 2048x2048 in area are billed at the 4K price.",
@@ -4145,8 +4126,29 @@
           "title": "Mask URL"
         }
       },
-      "type": "object",
+      "x-fal-order-properties": [
+        "prompt",
+        "image_url",
+        "reference_image_urls",
+        "mask_url",
+        "edit_precision",
+        "context_window",
+        "context_window_box",
+        "quality",
+        "image_size",
+        "background",
+        "num_images",
+        "seed",
+        "sync_mode",
+        "enable_safety_checker"
+      ],
       "title": "EditInputV46",
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "prompt",
+        "image_url"
+      ],
       "$defs": {
         "ImageSize": {
           "x-fal-order-properties": [
