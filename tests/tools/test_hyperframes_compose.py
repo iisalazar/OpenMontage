@@ -1435,3 +1435,19 @@ def test_composition_validator_hyperframes_asset_root(tmp_path: Path):
     assert result.success, result.error
     info_lines = " ".join(result.data.get("info", []))
     assert "hyperframes" in info_lines.lower() or "assets" in info_lines.lower()
+
+
+def test_scaffold_uses_local_gsap(tmp_path, monkeypatch):
+    gsap = tmp_path / "gsap.min.js"
+    gsap.write_text("// gsap")
+    inputs = {
+        "workspace_path": str(tmp_path / "hf"),
+        "edit_decisions": {"cuts": [{"id": "a", "source": "", "text": "Hi", "in_seconds": 0, "out_seconds": 1}]},
+    }
+    monkeypatch.setenv("OPENMONTAGE_GSAP", str(gsap))
+    assert HyperFramesCompose()._scaffold(inputs).success
+    assert 'src="assets/gsap.min.js"' in (tmp_path / "hf/index.html").read_text()
+    assert (tmp_path / "hf/assets/gsap.min.js").read_text() == "// gsap"
+    monkeypatch.delenv("OPENMONTAGE_GSAP")
+    assert HyperFramesCompose()._scaffold(inputs).success
+    assert "cdn.jsdelivr.net" in (tmp_path / "hf/index.html").read_text()

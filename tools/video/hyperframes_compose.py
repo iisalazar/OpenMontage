@@ -47,6 +47,8 @@ _IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg", ".bmp", ".tiff", ".tif", ".webp", 
 _VIDEO_EXTENSIONS = {".mp4", ".mov", ".webm", ".mkv", ".m4v"}
 _AUDIO_EXTENSIONS = {".mp3", ".wav", ".m4a", ".aac", ".ogg", ".flac"}
 
+_GSAP_CDN = "https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"
+
 
 class HyperFramesCompose(BaseTool):
     name = "hyperframes_compose"
@@ -635,6 +637,7 @@ class HyperFramesCompose(BaseTool):
             css_vars=css_vars,
             title=edit_decisions.get("metadata", {}).get("title")
             or f"OpenMontage {edit_decisions.get('renderer_family', 'composition')}",
+            gsap_src=self._stage_gsap(workspace),
         )
         (workspace / "index.html").write_text(html, encoding="utf-8")
 
@@ -652,6 +655,15 @@ class HyperFramesCompose(BaseTool):
             },
             artifacts=[str(workspace / "index.html")],
         )
+
+    @staticmethod
+    def _stage_gsap(workspace: Path) -> str:
+        """Use the GSAP copy at OPENMONTAGE_GSAP, so rendering works offline."""
+        local = os.environ.get("OPENMONTAGE_GSAP", "").strip()
+        if not local:
+            return _GSAP_CDN
+        shutil.copy2(local, workspace / "assets" / "gsap.min.js")
+        return "assets/gsap.min.js"
 
     def _lint(self, inputs: dict[str, Any]) -> ToolResult:
         workspace = self._require_workspace(inputs)
@@ -1206,6 +1218,7 @@ class HyperFramesCompose(BaseTool):
         total_duration: float,
         css_vars: dict[str, str],
         title: str,
+        gsap_src: str = _GSAP_CDN,
     ) -> str:
         """Emit a HyperFrames-contract-compliant index.html.
 
@@ -1277,7 +1290,7 @@ class HyperFramesCompose(BaseTool):
     .clip.text-card h1 {{ font-family: var(--font-heading); font-weight: 700; font-size: 96px; line-height: 1.1; margin: 0; color: var(--color-fg); }}
     .clip.text-card .subtitle {{ font-size: 36px; margin-top: 24px; color: var(--color-accent); }}
   </style>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+  <script src="{gsap_src}"></script>
 </head>
 <body>
   <div data-composition-id="root" data-start="0" data-duration="{self._f(total_duration)}" data-width="{width}" data-height="{height}">
