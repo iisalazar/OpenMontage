@@ -35,6 +35,9 @@ import pytest
 
 _ALLOW_ENV_FLAG = "OPENMONTAGE_ALLOW_NETWORK"
 
+# Provider tests need the generators that config.yaml turns off.
+os.environ["OPENMONTAGE_AI_MEDIA"] = "on"
+
 _LOOPBACK_HOSTS = {"localhost", "127.0.0.1", "::1", "0.0.0.0", ""}
 
 _real_connect = socket.socket.connect

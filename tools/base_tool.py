@@ -408,6 +408,33 @@ def _cache_execute(fn: Callable) -> Callable:
     return wrapper
 
 
+def _policy_execute(fn: Callable) -> Callable:
+    """Refuse a call the media policy doesn't allow, before any cache or provider."""
+
+    @functools.wraps(fn)
+    def wrapper(self, inputs: Any, *args: Any, **kwargs: Any):
+        from lib.media_policy import refusal
+
+        reason = refusal(self)
+        if reason:
+            return ToolResult(success=False, error=reason)
+        return fn(self, inputs, *args, **kwargs)
+
+    return wrapper
+
+
+def _policy_status(fn: Callable) -> Callable:
+    """Report a tool the media policy doesn't allow as unavailable."""
+
+    @functools.wraps(fn)
+    def wrapper(self, *args: Any, **kwargs: Any):
+        from lib.media_policy import refusal
+
+        return ToolStatus.UNAVAILABLE if refusal(self) else fn(self, *args, **kwargs)
+
+    return wrapper
+
+
 class BaseTool(ABC):
     """Abstract base class for all OpenMontage tools."""
 
@@ -418,7 +445,9 @@ class BaseTool(ABC):
         if impl is not None and not getattr(impl, "__isabstractmethod__", False):
             # Cache is outermost: a hit skips both the live call and its event
             # emission. Instrumentation wraps the raw implementation beneath it.
-            cls.execute = _cache_execute(_instrument_execute(impl))
+            cls.execute = _policy_execute(_cache_execute(_instrument_execute(impl)))
+        if "get_status" in cls.__dict__:
+            cls.get_status = _policy_status(cls.__dict__["get_status"])
 
     # --- Identity (override in subclasses) ---
     name: str = ""
@@ -479,6 +508,7 @@ class BaseTool(ABC):
 
     # ---- Status reporting ----
 
+    @_policy_status
     def get_status(self) -> ToolStatus:
         """Check if this tool's dependencies are satisfied."""
         try:

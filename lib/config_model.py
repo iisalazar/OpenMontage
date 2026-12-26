@@ -45,6 +45,10 @@ class CheckpointConfig(BaseModel):
     storage_dir: str = "pipeline"
 
 
+class PolicyConfig(BaseModel):
+    ai_media: bool = True
+
+
 class OutputConfig(BaseModel):
     default_format: str = "mp4"
     default_codec: str = "libx264"
@@ -68,6 +72,7 @@ class OpenMontageConfig(BaseModel):
     llm: LLMConfig = Field(default_factory=LLMConfig)
     budget: BudgetConfig = Field(default_factory=BudgetConfig)
     checkpoint: CheckpointConfig = Field(default_factory=CheckpointConfig)
+    policy: PolicyConfig = Field(default_factory=PolicyConfig)
     output: OutputConfig = Field(default_factory=OutputConfig)
     paths: PathsConfig = Field(default_factory=PathsConfig)
 

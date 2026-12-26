@@ -13,6 +13,9 @@ budget:
   single_action_approval_usd: 0.50
   require_approval_for_new_paid_tool: true
 
+policy:
+  ai_media: false                # AI images, footage, avatars and 3D models. See lib/media_policy.py
+
 checkpoint:
   policy: guided                 # guided | manual_all | auto_noncreative
   storage_dir: pipeline          # relative to project root
