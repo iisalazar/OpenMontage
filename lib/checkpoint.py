@@ -14,6 +14,7 @@ from typing import Any, Optional
 
 import jsonschema
 
+from lib.approved_script import check_unchanged
 from schemas.artifacts import ARTIFACT_NAMES, validate_artifact
 
 # All known stages across all pipelines (used only for artifact name lookup).
@@ -520,6 +521,11 @@ def write_checkpoint(
         stage,
         status,
     )
+
+    try:
+        check_unchanged(pipeline_dir / project_id, artifacts.get("script"))
+    except ValueError as exc:
+        raise CheckpointValidationError(str(exc)) from exc
 
     checkpoint = {
         "version": "1.0",

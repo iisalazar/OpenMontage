@@ -46,6 +46,19 @@ This is a first-class workflow in OpenMontage.
 
 If a model misses this distinction, it will often fall back to plain search + guesswork. That is incorrect for OpenMontage.
 
+## Approved Script and Voice
+
+If `projects/<id>/approved_script.txt` exists, the user already approved the words and recorded the voice.
+
+- Skip research, concepts and script writing. Write the `proposal` and `script` checkpoints from what is there, still with the user's approval.
+- Never change, add or drop a word. `write_checkpoint` refuses a script that differs. If something looks wrong, tell the user.
+- Never generate a voice. Use the `narration` asset in `artifacts/asset_manifest.json`, and time scenes to the words in `artifacts/captions.json`.
+- To start such a project: `python scripts/import_approved.py --help`.
+
+AI images, footage, avatars and 3D models are off unless `policy.ai_media` in `config.yaml` says otherwise. Don't turn them on yourself. Draw in code instead.
+
+In the container, hand-written HyperFrames pages should load GSAP from a copy of `$OPENMONTAGE_GSAP` in their `assets/` folder, so they render offline.
+
 ## Rule Zero — All Production Goes Through a Pipeline
 
 **Every video production request MUST go through the pipeline system. No exceptions.**
