@@ -6,8 +6,8 @@
     "node": "^22.23.4 || ^24.22.1 || ^26.12.1"
   },
   "scripts": {
-    "start": "npx remotion studio",
-    "build": "npx remotion render src/index.tsx Explainer out/video.mp4",
+    "start": "node init && npx remotion studio",
+    "build": "node init && npx remotion render src/index.tsx Explainer out/video.mp4",
     "upgrade": "npx remotion upgrade"
   },
   "dependencies": {
